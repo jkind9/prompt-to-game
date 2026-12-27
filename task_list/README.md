@@ -5,6 +5,7 @@
 
 In progress: none.
 
-Finished, newest first (1 of 1 in done/):
+Finished, newest first (2 of 2 in done/):
+- [01](done/01_research_ai_game_development_workflows_and_systems.md) Research AI game development workflows and systems (2026-12-27 11:36)
 - [00](done/00_turn_the_guide_into_a_standalone_skill.md) Turn the guide into a standalone skill (2026-12-27 11:15)
 <!-- task.js board: end -->
