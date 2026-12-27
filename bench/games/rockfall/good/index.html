@@ -1,0 +1,68 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Rockfall</title>
+<style>body{margin:0;background:#0d0b12;display:grid;place-items:center;height:100vh}canvas{display:block}</style>
+<canvas id="c" width="800" height="600"></canvas>
+<script>
+// A plain working game used to prove that the checks pass when they should.
+const ctx = document.getElementById('c').getContext('2d'), keys = new Set();
+const SPEED = 300, LENGTH = 45, STEP = 1 / 120;
+let audio, g, phase = 'title', last = null, spare = 0;
+
+function reset() { g = { score: 0, hearts: 3, left: LENGTH, safe: 0, rockIn: 1, gemIn: 1.5, player: { x: 380, y: 540, w: 40, h: 50 }, rocks: [], gems: [] }; }
+function beep(from, to, length) {
+  audio ??= new AudioContext();
+  const o = audio.createOscillator(), v = audio.createGain();
+  o.frequency.setValueAtTime(from, audio.currentTime);
+  o.frequency.exponentialRampToValueAtTime(to, audio.currentTime + length);
+  v.gain.setValueAtTime(0.15, audio.currentTime);
+  v.gain.linearRampToValueAtTime(0, audio.currentTime + length);
+  o.connect(v).connect(audio.destination);
+  o.start(); o.stop(audio.currentTime + length);
+}
+const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+function step(dt) {
+  const p = g.player, hard = 1 - g.left / LENGTH;
+  const dir = (keys.has('ArrowRight') || keys.has('KeyD')) - (keys.has('ArrowLeft') || keys.has('KeyA'));
+  p.x = Math.max(0, Math.min(800 - p.w, p.x + dir * SPEED * dt));
+  g.safe = Math.max(0, g.safe - dt);
+  if ((g.rockIn -= dt) <= 0) { g.rockIn = 0.9 - 0.45 * hard; g.rocks.push({ x: Math.random() * 760, y: -40, w: 40, h: 40, v: 220 + 120 * hard }); }
+  if ((g.gemIn -= dt) <= 0) { g.gemIn = 2; g.gems.push({ x: Math.random() * 776, y: -24, w: 24, h: 24, v: 160 }); }
+  for (const o of [...g.rocks, ...g.gems]) o.y += o.v * dt;
+  g.gems = g.gems.filter(o => { if (hit(o, p)) { g.score += 10; beep(700, 1200, 0.12); return false; } return o.y < 600; });
+  g.rocks = g.rocks.filter(o => {
+    if (hit(o, p) && g.safe === 0) { g.hearts--; g.safe = 1; beep(200, 50, 0.3); return false; }
+    return o.y < 600;
+  });
+  g.left = Math.max(0, g.left - dt);
+  if (g.hearts <= 0) phase = 'lost'; else if (g.left === 0) phase = 'won';
+}
+function draw() {
+  ctx.fillStyle = '#1b1624'; ctx.fillRect(0, 0, 800, 600);
+  ctx.fillStyle = '#8a7a6a'; for (const r of g.rocks) ctx.fillRect(r.x, r.y, r.w, r.h);
+  ctx.fillStyle = '#4fe0c0'; for (const r of g.gems) ctx.fillRect(r.x, r.y, r.w, r.h);
+  const p = g.player; ctx.fillStyle = g.safe > 0 && Math.floor(g.safe * 10) % 2 ? '#ff4040' : '#f0c040'; ctx.fillRect(p.x, p.y, p.w, p.h);
+  ctx.fillStyle = '#fff'; ctx.font = '24px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('Hearts ' + g.hearts + '   Score ' + g.score + '   Time ' + Math.ceil(g.left), 16, 32);
+  const text = { title: 'Rockfall: press Enter', paused: 'Paused', won: 'You made it! Enter to play again', lost: 'Crushed. Enter to try again' }[phase];
+  if (text) { ctx.textAlign = 'center'; ctx.font = '36px sans-serif'; ctx.fillText(text, 400, 300); }
+}
+function frame(now) {
+  if (last !== null) spare += Math.min(0.1, (now - last) / 1000);
+  last = now;
+  for (; spare >= STEP; spare -= STEP) if (phase === 'playing') step(STEP);
+  draw(); requestAnimationFrame(frame);
+}
+addEventListener('keydown', e => {
+  if (e.repeat) return;
+  keys.add(e.code);
+  if (e.code === 'Enter' && phase !== 'playing' && phase !== 'paused') { reset(); phase = 'playing'; }
+  if (e.code === 'KeyP') phase = { playing: 'paused', paused: 'playing' }[phase] ?? phase;
+});
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+const box = ({ x, y, w, h }) => ({ x, y, w, h });
+window.gameState = () => ({ phase, score: g.score, hearts: g.hearts, timeLeft: g.left, player: box(g.player), rocks: g.rocks.map(box), gems: g.gems.map(box) });
+reset(); requestAnimationFrame(frame);
+</script>
