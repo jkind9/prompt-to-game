@@ -55,9 +55,10 @@ On 27 December 2026 Claude Haiku 5.5 built the same small game, dodging falling 
 
 The rule that helpers stay on the session's model or a cheaper one came after those runs. It held in three planning tests, two on Haiku and one on GPT-6 Luna. Codex has not built a game with this skill yet.
 
+The first comparison with a plain request used Haiku on two practice games, with one build each. The skill cost 24% and 58% more at list price and passed no more tests. Haiku came close to full marks without it. [bench/](bench/README.md) has the figures and [PLAN.md](PLAN.md) says what changes next.
+
 Still unknown:
 
-- Whether the skill beats a plain request. No run has compared them.
 - How it does in Unreal, Unity or Godot, or on anything larger than one screen.
 - Whether several helpers at once save time. The runs used one reviewer each.
 - Whether near misses get tested. The skill asks for it. Haiku skipped it in both final runs, though the harness run said so.

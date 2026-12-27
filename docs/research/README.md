@@ -1,6 +1,6 @@
 # From prompt to game: what the evidence supports
 
-Written 27 December 2026. This page turns four research reports into design decisions for the prompt-to-game skill. The skill gives a coding agent, such as Claude Code or Codex, a way to go from a short request to a tested, playable game.
+Written 27 December 2026. This page turns the research reports into design decisions for the prompt-to-game skill. The skill gives a coding agent, such as Claude Code or Codex, a way to go from a short request to a tested, playable game.
 
 | Report | Covers |
 |---|---|
@@ -8,6 +8,7 @@ Written 27 December 2026. This page turns four research reports into design deci
 | [02](02-tools-and-practice.md) | Working tools, engine control and first-hand accounts |
 | [03](03-component-pipelines.md) | What to look up, build and test for 12 types of component |
 | [04](04-orchestration-and-testing.md) | Splitting work between agents, and scoring games fairly |
+| [05](05-reading-list.md) | The owner's reading list, and whether a ready-made tool will do |
 
 Most sources are preprints or authors' own accounts. Figures marked † were checked against the source text. The rest come from the reports, which were written by model helpers reading through a summarising tool.
 
@@ -57,6 +58,8 @@ Only the browser route has been run here.
 Draw them in code or use public-domain (CC0) libraries. Check the licence of every generator. Hunyuan3D-2 is ruled out by default because its [licence](https://github.com/Tencent-Hunyuan/Hunyuan3D-2/blob/main/LICENSE) excludes the UK, EU and South Korea, and covers its output as well†.
 
 ## How we will test the skill
+
+The first runs have since changed which games we use. [PLAN.md](../../PLAN.md) has the current version.
 
 - **Size.** Eight different games, each built once with the skill and once without: 16 runs. Eight wins out of eight would happen by luck 0.8% of the time, and seven out of eight 7%. A small gain will not show.
 - **Same terms.** Both groups get the same request, model, tools, time limit and test hook wording.
